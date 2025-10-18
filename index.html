@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Sign in</title>
+	<style>
+		/* NOTE: 统一样式框架 - 与注册页面保持一致 */
+		body {
+			font-family: Arial, sans-serif;
+			background-color: #f5f5f5;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 100vh;
+		}
+		
+		.container {
+			background-color: white;
+			padding: 2rem;
+			border-radius: 8px;
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+			width: 100%;
+			max-width: 400px;
+		}
+		
+		h1 {
+			text-align: center;
+			margin-bottom: 0.5rem;
+			color: #333;
+		}
+		
+		.subtitle {
+			text-align: center;
+			color: #666;
+			margin-bottom: 1.5rem;
+		}
+		
+		.form-group {
+			margin-bottom: 1rem;
+		}
+		
+		label {
+			display: block;
+			margin-bottom: 0.5rem;
+			color: #333;
+			font-weight: bold;
+		}
+		
+		input {
+			width: 100%;
+			padding: 0.75rem;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			box-sizing: border-box;
+		}
+		
+		.error-message {
+			color: #e74c3c;
+			font-size: 0.875rem;
+			margin-top: 0.25rem;
+			display: none;
+		}
+		
+		.btn {
+			width: 100%;
+			padding: 0.75rem;
+			background-color: #3498db;
+			color: white;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 1rem;
+			margin-top: 1rem;
+		}
+		
+		.btn:hover {
+			background-color: #2980b9;
+		}
+		
+		.register-link {
+			text-align: center;
+			margin-top: 1rem;
+			color: #666;
+		}
+		
+		.register-link a {
+			color: #3498db;
+			text-decoration: none;
+		}
+		
+		.register-link a:hover {
+			text-decoration: underline;
+		}
+		
+		.company-info {
+			text-align: center;
+			margin-top: 1.5rem;
+			color: #999;
+			font-size: 0.9rem;
+		}
+	</style>
+	
+	<!-- NOTE: 将外部脚本改为内部脚本以实现账户验证功能 -->
+	<script>
+		// NOTE: 账户验证逻辑 - 检查本地存储中的账户信息
+		document.addEventListener('DOMContentLoaded', function() {
+			const authForm = document.getElementById('authForm');
+			const errorMessage = document.getElementById('errorMessage');
+			
+			authForm.addEventListener('submit', function(event) {
+				event.preventDefault(); // 阻止默认表单提交
+				
+				const username = document.getElementById('username').value.trim();
+				const password = document.getElementById('password').value;
+				
+				// 重置错误消息
+				errorMessage.style.display = 'none';
+				
+				// 基础验证
+				if (!username || !password) {
+					errorMessage.textContent = '用户名和密码不能为空';
+					errorMessage.style.display = 'block';
+					return;
+				}
+				
+				try {
+					// NOTE: 尝试从localStorage读取账户数据
+					const accountsData = localStorage.getItem('accounts');
+					let accounts = {};
+					
+					if (accountsData) {
+						accounts = JSON.parse(accountsData);
+					} else {
+						// NOTE: 如果无法读取数据，使用默认字典作为回退方案
+						accounts = {
+							'admin': 'admin123',
+							'user': 'user123'
+						};
+						// 将默认账户保存到localStorage
+						localStorage.setItem('accounts', JSON.stringify(accounts));
+					}
+					
+					// NOTE: 验证账户信息
+					if (accounts[username] && accounts[username] === password) {
+						// 验证成功，跳转到Home.html
+						window.location.href = 'Home.html';
+					} else {
+						errorMessage.textContent = '用户名或密码错误！';
+						errorMessage.style.display = 'block';
+					}
+					
+				} catch (error) {
+					// NOTE: 处理读写错误，使用内存字典作为回退
+					console.error('存储访问错误:', error);
+					const fallbackAccounts = {
+						'admin': 'admin123',
+						'user': 'user123'
+					};
+					
+					if (fallbackAccounts[username] && fallbackAccounts[username] === password) {
+						window.location.href = 'Home.html';
+					} else {
+						errorMessage.textContent = '用户名或密码错误！';
+						errorMessage.style.display = 'block';
+					}
+				}
+			});
+		});
+	</script>
+</head>
+<body>
+	<div class="container">
+		<!-- NOTE: 使用统一的标题样式 -->
+		<h1>登录<strong>OJ粗糙板</strong></h1>
+		<p class="subtitle">欢迎回来，请登录您的账户</p>
+		
+		<!-- NOTE: 错误消息显示区域 -->
+		<div class="error-message" id="errorMessage"></div>
+		
+		<!-- NOTE: 重构表单结构以匹配注册页面样式 -->
+		<form action="" method="post" id="authForm">
+			<div class="form-group">
+				<label for="username">用户名</label>
+				<input type="text" id="username" name="username" placeholder="请输入用户名" required>
+			</div>
+			
+			<div class="form-group">
+				<label for="password">密码</label>
+				<input type="password" id="password" name="password" placeholder="请输入密码" required>
+			</div>
+			
+			<button type="submit" class="btn">登录</button>
+		</form>
+		
+		<!-- NOTE: 使用统一的链接样式 -->
+		<div class="register-link">
+			没有账户？<a href="Zhuce.html">立即注册</a>
+		</div>
+		
+		<!-- NOTE: 公司信息区域 -->
+		<div class="company-info">
+			MicroSys是一家好公司
+		</div>
+	</div>
+</body>
+</html>
